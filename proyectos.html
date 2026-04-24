@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROYECTOS — BELTRÁN BRIONES</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;400;800;900&family=JetBrains+Mono:wght@100;400;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+        :root{--lb:#85A5B6;--db:#1A242F;--w:#FFFFFF;--ow:#F4F6F8;--g:#C9A84C;}
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+        html,body{width:100%;background:var(--ow);font-family:'Inter',sans-serif;color:var(--db);cursor:none;overflow-x:hidden;}
+        .noise{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9998;opacity:0.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+        /* CURSOR */
+        .cdot{position:fixed;top:0;left:0;width:5px;height:5px;background:var(--g);border-radius:50%;transform:translate(-50%,-50%);z-index:10000;pointer-events:none;}
+        .cfol{position:fixed;top:0;left:0;width:32px;height:32px;border:1px solid var(--lb);border-radius:50%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;transition:width .3s,height .3s,background .3s,border-color .3s;}
+        .cfol.big{width:80px;height:80px;background:rgba(133,165,182,0.08);border-color:transparent;}
+        #ctxt{position:fixed;top:0;left:0;width:120px;height:120px;pointer-events:none;z-index:10001;opacity:0;transform:translate(-50%,-50%) scale(0.5);transition:opacity .3s,transform .3s;mix-blend-mode:difference;}
+        #ctxt.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
+        #ctxt svg{width:100%;height:100%;animation:spin 8s linear infinite;}
+        #ctxt text{font-family:'Inter';font-size:14px;fill:white;font-weight:600;letter-spacing:4px;}
+        @keyframes spin{100%{transform:rotate(360deg);}}
+        /* PRELOADER */
+        #pre{position:fixed;top:0;left:0;width:100vw;height:100vh;background:var(--db);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;}
+        #pre-logo{font-size:clamp(1.5rem,4vw,3rem);font-weight:900;letter-spacing:-0.04em;color:var(--w);text-transform:uppercase;opacity:0;transform:translateY(20px);}
+        #pre-sub{font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.5em;color:var(--lb);text-transform:uppercase;opacity:0;}
+        .pre-bar{width:200px;height:1px;background:rgba(255,255,255,0.1);}
+        #pre-fill{width:0%;height:100%;background:var(--g);}
+        #pre-pct{font-family:'JetBrains Mono';font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:0.3em;}
+        /* HUD */
+        .hud{position:fixed;top:0;left:0;width:100vw;z-index:100;pointer-events:none;padding:2vw;display:flex;justify-content:space-between;align-items:flex-start;font-family:'JetBrains Mono';font-size:8px;letter-spacing:0.4em;font-weight:700;text-transform:uppercase;opacity:0;}
+        .hud-val{color:var(--lb);}
+        .back-btn{pointer-events:auto;cursor:none;padding:10px 20px;background:rgba(244,246,248,0.9);border:1px solid rgba(133,165,182,0.3);border-radius:2px;backdrop-filter:blur(8px);font-family:'JetBrains Mono';font-size:10px;font-weight:800;color:var(--db);letter-spacing:0.2em;text-transform:uppercase;transition:all .3s;text-decoration:none;display:inline-block;}
+        .back-btn:hover{background:var(--db);color:var(--w);}
+
+        /* --- MENÚ OVERLAY (mismo sistema que inicioV2) --- */
+        .menu-btn{
+            font-family:'JetBrains Mono', monospace;font-size:10px;font-weight:800;
+            color:var(--db);letter-spacing:0.2em;text-transform:uppercase;
+            cursor:none;pointer-events:auto;padding:10px 20px;
+            background:rgba(244,246,248,0.8);border:1px solid rgba(133,165,182,0.3);
+            border-radius:2px;backdrop-filter:blur(4px);transition:all 0.3s ease;
+        }
+        .menu-btn:hover{background:var(--db);color:var(--w);}
+        .menu-btn.open{background:transparent;color:var(--g);border-color:rgba(201,168,76,0.4);backdrop-filter:none;}
+        .menu-overlay{
+            position:fixed;top:0;left:0;width:100vw;height:100vh;
+            background-color:var(--db);z-index:99;
+            display:flex;flex-direction:column;justify-content:center;align-items:center;
+            clip-path:polygon(0 0,100% 0,100% 0,0 0);
+        }
+        .menu-nav{display:flex;flex-direction:column;gap:4vh;text-align:center;}
+        .menu-link{
+            font-size:clamp(4rem,8vw,10rem);font-weight:900;text-transform:uppercase;
+            color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,0.2);
+            cursor:none;transition:color 0.4s,-webkit-text-stroke 0.4s,transform 0.4s cubic-bezier(0.16,1,0.3,1);
+            line-height:0.9;letter-spacing:-0.04em;pointer-events:auto;display:inline-block;text-decoration:none;
+        }
+        .menu-link:hover{color:var(--lb);-webkit-text-stroke:1.5px var(--lb);transform:translateX(30px);}
+        .menu-footer-text{position:absolute;bottom:5vh;font-family:'JetBrains Mono';font-size:10px;color:var(--g);letter-spacing:0.3em;text-transform:uppercase;opacity:0;}
+        .hud.menu-open-mode{color:var(--w);}
+        .hud.menu-open-mode .hud-val{color:var(--g);}
+        .hud.menu-open-mode .back-btn{border-color:rgba(201,168,76,0.25);background:rgba(26,36,47,0.25);color:rgba(255,255,255,0.7);}
+        .hud.menu-open-mode .back-btn:hover{background:var(--g);color:var(--db);border-color:var(--g);}
+
+        /* FLOAT ACTIONS (volver + menú juntos) */
+        .float-actions{
+            position:fixed;top:2vw;right:2vw;z-index:101;
+            display:flex;gap:12px;align-items:center;
+            opacity:0;transform:translateY(-14px);
+            pointer-events:none;
+            transition:opacity 0.35s cubic-bezier(0.16,1,0.3,1), transform 0.35s cubic-bezier(0.16,1,0.3,1);
+        }
+        .float-actions.visible{opacity:1;transform:translateY(0);pointer-events:auto;}
+        /* HERO */
+        .ph{height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:6vw;}
+        .ph-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.3) saturate(0.2);transform:scale(1.1);}
+        .ph-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,36,47,1) 0%,rgba(26,36,47,0.5) 50%,transparent 100%);}
+        .ph-wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(12rem,28vw,38rem);font-weight:900;color:rgba(255,255,255,0.03);letter-spacing:-0.06em;pointer-events:none;line-height:1;white-space:nowrap;}
+        .ph-eye{font-family:'JetBrains Mono';font-size:9px;color:var(--g);letter-spacing:0.6em;text-transform:uppercase;margin-bottom:3vh;position:relative;z-index:2;opacity:0;transform:translateY(20px);}
+        .ph-title{font-size:clamp(5rem,14vw,20rem);font-weight:900;letter-spacing:-0.07em;line-height:0.82;text-transform:uppercase;color:var(--w);position:relative;z-index:2;}
+        .ph-title .ln{overflow:hidden;display:block;}
+        .ph-title .wd{display:inline-block;opacity:0;transform:translateY(110%);}
+        .ph-title .ac{color:var(--lb);}
+        .ph-scroll{position:absolute;bottom:6vh;right:6vw;display:flex;align-items:center;gap:16px;z-index:2;}
+        .ph-scroll-txt{font-family:'JetBrains Mono';font-size:8px;color:rgba(255,255,255,0.3);letter-spacing:0.5em;text-transform:uppercase;}
+        .ph-scroll-bar{width:60px;height:1px;background:rgba(255,255,255,0.15);position:relative;overflow:hidden;}
+        .ph-scroll-bar::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--g);animation:bs 2s ease-in-out infinite;}
+        @keyframes bs{0%{left:-100%}100%{left:100%}}
+        /* FILTROS */
+        .fw{position:sticky;top:0;z-index:50;background:rgba(244,246,248,0.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(26,36,47,0.08);padding:2vh 6vw;display:flex;justify-content:space-between;align-items:center;}
+        .filters{display:flex;gap:1vw;flex-wrap:wrap;}
+        .fb{font-family:'JetBrains Mono';font-size:8px;font-weight:700;letter-spacing:0.35em;text-transform:uppercase;cursor:none;padding:8px 18px;border:1px solid rgba(26,36,47,0.12);border-radius:2px;background:transparent;color:rgba(26,36,47,0.35);transition:all .3s;}
+        .fb:hover{border-color:var(--db);color:var(--db);}
+        .fb.active{background:var(--db);color:var(--w);border-color:var(--db);}
+        .fc{font-family:'JetBrains Mono';font-size:9px;color:rgba(26,36,47,0.3);letter-spacing:0.3em;}
+        /* GRILLA */
+        .pg{padding:8vh 6vw 15vh;display:grid;grid-template-columns:repeat(12,1fr);gap:2vw;row-gap:8vh;}
+        .pc{position:relative;overflow:hidden;border-radius:3px;cursor:none;background:var(--db);opacity:0;transform:translateY(70px);}
+        .pc:nth-child(1){grid-column:span 7;} .pc:nth-child(2){grid-column:span 5;}
+        .pc:nth-child(3){grid-column:span 5;} .pc:nth-child(4){grid-column:span 7;}
+        .pc:nth-child(5){grid-column:span 6;} .pc:nth-child(6){grid-column:span 6;}
+        .piw{overflow:hidden;width:100%;height:100%;clip-path:inset(100% 0 0 0);}
+        .pi{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.14);transition:transform 1s cubic-bezier(0.25,1,0.5,1),filter .6s;}
+        .pc:hover .pi{transform:scale(1.04);filter:brightness(0.6);}
+        .pc:nth-child(1) .pi,.pc:nth-child(1) .piw{min-height:580px;}
+        .pc:nth-child(2) .pi,.pc:nth-child(2) .piw{min-height:580px;}
+        .pc:nth-child(3) .pi,.pc:nth-child(3) .piw{min-height:440px;}
+        .pc:nth-child(4) .pi,.pc:nth-child(4) .piw{min-height:440px;}
+        .pc:nth-child(5) .pi,.pc:nth-child(5) .piw{min-height:520px;}
+        .pc:nth-child(6) .pi,.pc:nth-child(6) .piw{min-height:520px;}
+        .pov{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,36,47,0.97) 0%,rgba(26,36,47,0.1) 55%,transparent 100%);}
+        .pcon{position:absolute;bottom:0;left:0;right:0;padding:32px;color:var(--w);}
+        .pnum{font-family:'JetBrains Mono';font-size:9px;color:var(--g);letter-spacing:0.5em;margin-bottom:12px;display:block;transform:translateY(14px);opacity:0;transition:all .5s .1s;}
+        .pname{font-size:clamp(1.8rem,3.2vw,4.5rem);font-weight:900;letter-spacing:-0.04em;line-height:0.85;text-transform:uppercase;transform:translateY(18px);opacity:0;transition:all .5s .15s;}
+        .pmeta{display:flex;gap:3vw;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);transform:translateY(14px);opacity:0;transition:all .4s .25s;}
+        .pc.rv .pnum,.pc.rv .pname,.pc.rv .pmeta{opacity:1;transform:translateY(0);}
+        .psl{font-family:'JetBrains Mono';font-size:8px;opacity:0.4;margin-bottom:4px;letter-spacing:0.3em;text-transform:uppercase;}
+        .psv{font-size:1rem;font-weight:200;}
+        .chip{position:absolute;top:20px;left:20px;font-family:'JetBrains Mono';font-size:8px;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;padding:6px 12px;border-radius:2px;transform:translateY(-12px);opacity:0;transition:all .5s .05s;}
+        .pc.rv .chip{opacity:1;transform:translateY(0);}
+        .cp{background:rgba(201,168,76,0.15);color:var(--g);border:1px solid rgba(201,168,76,0.3);}
+        .co{background:rgba(133,165,182,0.15);color:var(--lb);border:1px solid rgba(133,165,182,0.3);}
+        .ce{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.15);}
+        .pco{position:absolute;top:20px;right:20px;font-family:'JetBrains Mono';font-size:8px;color:rgba(255,255,255,0.22);letter-spacing:0.15em;text-align:right;line-height:1.7;transform:translateY(-12px);opacity:0;transition:all .5s .1s;}
+        .pc.rv .pco{opacity:1;transform:translateY(0);}
+        .pwm{position:absolute;top:-2vh;right:-1vw;font-size:clamp(8rem,18vw,22rem);font-weight:900;color:rgba(255,255,255,0.03);line-height:1;pointer-events:none;letter-spacing:-0.06em;transition:color .5s;}
+        .pc:hover .pwm{color:rgba(255,255,255,0.06);}
+        /* STATS */
+        .sb{background:var(--db);padding:10vh 6vw;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(133,165,182,0.06);}
+        .sc{padding:4vh 3vw;border-right:1px solid rgba(133,165,182,0.08);display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(40px);}
+        .sc:last-child{border-right:none;}
+        .sn{font-size:clamp(3rem,6vw,8rem);font-weight:900;color:var(--lb);line-height:0.85;letter-spacing:-0.04em;}
+        .sl{font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.3em;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-top:8px;}
+        /* MARQUEE */
+        .ms{background:var(--db);padding:8vh 0;overflow:hidden;border-top:1px solid rgba(133,165,182,0.06);}
+        .mr{display:flex;white-space:nowrap;font-size:clamp(3rem,7vw,11rem);font-weight:900;line-height:0.85;text-transform:uppercase;color:var(--w);margin-bottom:2vh;}
+        .mst{color:transparent;-webkit-text-stroke:1px rgba(133,165,182,0.25);}
+        /* FOOTER */
+        .pf{padding:15vh 6vw;background:var(--ow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6vh;border-top:1px solid rgba(26,36,47,0.06);}
+        .ft{font-size:clamp(2.5rem,5.5vw,8rem);font-weight:900;letter-spacing:-0.05em;line-height:0.85;text-transform:uppercase;}
+        .ft .ac{color:var(--lb);}
+        .ft .lw{overflow:hidden;display:block;}
+        .ft .wd{display:inline-block;opacity:0;transform:translateY(80px);}
+        .btc{width:180px;height:180px;background:var(--db);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--w);cursor:none;transition:background .4s,transform .3s;font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.2em;font-weight:800;text-transform:uppercase;text-align:center;gap:4px;}
+        .btc:hover{background:var(--g);transform:scale(1.05);}
+        @media(max-width:768px){.pc:nth-child(n){grid-column:span 12;}.sb{grid-template-columns:repeat(2,1fr);}}
+    </style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="pre">
+    <div id="pre-logo">BELTRÁN BRIONES</div>
+    <div id="pre-sub">ARCHIVO DE PROYECTOS</div>
+    <div class="pre-bar"><div id="pre-fill"></div></div>
+    <div id="pre-pct">0%</div>
+</div>
+<div id="cdot" class="cdot"></div>
+<div id="cfol" class="cfol"></div>
+<div id="ctxt"><svg viewBox="0 0 100 100"><path id="cp" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" fill="none"/><text><textPath href="#cp" startOffset="0%">VER PROYECTO · VER PROYECTO · </textPath></text></svg></div>
+<div class="menu-overlay" id="menu-overlay">
+    <nav class="menu-nav">
+        <a class="menu-link" href="inicioV2.html">INICIO</a>
+        <a class="menu-link" href="proyectos.html">PROYECTOS</a>
+        <a class="menu-link" href="contacto.html">CONTACTO</a>
+    </nav>
+    <div class="menu-footer-text">BELTRÁN BRIONES ARCHITECTURE</div>
+</div>
+<div class="hud" id="hud">
+    <div>ESTUDIO: <span class="hud-val">BELTRÁN BRIONES</span></div>
+    <div style="display:flex;gap:16px;align-items:center;pointer-events:auto;">
+        <a href="inicioV2.html" class="back-btn">← INICIO</a>
+        <div class="menu-btn" id="menu-btn">MENÚ</div>
+    </div>
+</div>
+
+<!-- FLOAT: volver + menú -->
+<div class="float-actions" id="float-actions">
+    <a href="inicioV2.html" class="back-btn">← INICIO</a>
+    <div class="menu-btn" id="menu-float">MENÚ</div>
+</div>
+
+<header class="ph">
+    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2400&auto=format&fit=crop" class="ph-bg" id="ph-bg" alt="">
+    <div class="ph-ov"></div>
+    <div class="ph-wm" id="ph-wm">03</div>
+    <div class="ph-eye" id="ph-eye">// ARCHIVO COMPLETO · CABA &amp; GBA</div>
+    <h1 class="ph-title">
+        <span class="ln"><span class="wd" id="pt1">PRO</span></span>
+        <span class="ln"><span class="wd ac" id="pt2">YEC</span></span>
+        <span class="ln"><span class="wd" id="pt3">TOS</span></span>
+    </h1>
+    <div class="ph-scroll"><span class="ph-scroll-txt">SCROLL</span><div class="ph-scroll-bar"></div></div>
+</header>
+
+<div class="fw">
+    <div class="filters">
+        <button class="fb active" data-filter="all">TODOS</button>
+        <button class="fb" data-filter="preventa">EN POZO</button>
+        <button class="fb" data-filter="obra">EN OBRA</button>
+        <button class="fb" data-filter="entregado">ENTREGADOS</button>
+    </div>
+    <div class="fc" id="fc">03 PROYECTOS</div>
+</div>
+
+<section class="pg" id="pg">
+    <div class="pc" data-status="preventa" onclick="location.href='proyecto.html?id=1'">
+        <div class="piw"><img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1800&auto=format&fit=crop" class="pi" alt=""></div>
+        <div class="pov"></div><div class="pwm">01</div>
+        <span class="chip cp">EN POZO</span><div class="pco">-34.6037° S<br>-58.3618° W</div>
+        <div class="pcon"><span class="pnum">// 01 — EN CONSTRUCCIÓN</span><h2 class="pname">BRIGÓS<br>NUÑEZ</h2>
+        <div class="pmeta"><div><div class="psl">Ubicación</div><div class="psv">Núñez</div></div><div><div class="psl">Tipología</div><div class="psv">1 a 3 amb</div></div><div><div class="psl">Estado</div><div class="psv">En Construcción</div></div></div></div>
+    </div>
+    <div class="pc" data-status="obra" onclick="location.href='proyecto.html?id=2'">
+        <div class="piw"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1400&auto=format&fit=crop" class="pi" alt=""></div>
+        <div class="pov"></div><div class="pwm">02</div>
+        <span class="chip co">EN CONSTRUCCIÓN</span><div class="pco">-34.5882° S<br>-58.3920° W</div>
+        <div class="pcon"><span class="pnum">// 02 — EN CONSTRUCCIÓN</span><h2 class="pname">BRIGÓS<br>RECOLETA</h2>
+        <div class="pmeta"><div><div class="psl">Ubicación</div><div class="psv">Recoleta</div></div><div><div class="psl">Tipología</div><div class="psv">1 a 3 amb</div></div><div><div class="psl">Estado</div><div class="psv">En Construcción</div></div></div></div>
+    </div>
+    <div class="pc" data-status="preventa" onclick="location.href='proyecto.html?id=3'">
+        <div class="piw"><img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=1400&auto=format&fit=crop" class="pi" alt=""></div>
+        <div class="pov"></div><div class="pwm">03</div>
+        <span class="chip cp">EN CONSTRUCCIÓN</span><div class="pco">-34.5960° S<br>-58.4390° W</div>
+        <div class="pcon"><span class="pnum">// 03 — EN CONSTRUCCIÓN</span><h2 class="pname">CASA<br>HUIDOBRO</h2>
+        <div class="pmeta"><div><div class="psl">Ubicación</div><div class="psv">CABA</div></div><div><div class="psl">Tipología</div><div class="psv">1 a 4 amb</div></div><div><div class="psl">Estado</div><div class="psv">En Construcción</div></div></div></div>
+    </div>
+    <div class="pc" data-status="entregado" onclick="location.href='proyecto.html?id=4'">
+        <div class="piw"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1800&auto=format&fit=crop" class="pi" alt=""></div>
+        <div class="pov"></div><div class="pwm">04</div>
+        <span class="chip ce">ENTREGADO</span><div class="pco">-34.5882° S<br>-58.3731° W</div>
+        <div class="pcon"><span class="pnum">// 04 — 2024</span><h2 class="pname">LUMEN<br>MUSEUM</h2>
+        <div class="pmeta"><div><div class="psl">Ubicación</div><div class="psv">Retiro</div></div><div><div class="psl">Pisos</div><div class="psv">14</div></div><div><div class="psl">Unidades</div><div class="psv">42</div></div></div></div>
+    </div>
+    <div class="pc" data-status="preventa" onclick="location.href='proyecto.html?id=5'">
+        <div class="piw"><img src="https://images.unsplash.com/photo-1541888086425-d81bb19240f5?q=80&w=1400&auto=format&fit=crop" class="pi" alt=""></div>
+        <div class="pov"></div><div class="pwm">05</div>
+        <span class="chip cp">EN POZO</span><div class="pco">-34.6118° S<br>-58.4226° W</div>
+        <div class="pcon"><span class="pnum">// 05 — 2028</span><h2 class="pname">SKYLINE<br>VILLA</h2>
+        <div class="pmeta"><div><div class="psl">Ubicación</div><div class="psv">Belgrano</div></div><div><div class="psl">Pisos</div><div class="psv">28</div></div><div><div class="psl">Unidades</div><div class="psv">110</div></div></div></div>
+    </div>
+    <div class="pc" data-status="entregado" onclick="location.href='proyecto.html?id=6'">
+        <div class="piw"><img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=80&w=1400&auto=format&fit=crop" class="pi" alt=""></div>
+        <div class="pov"></div><div class="pwm">06</div>
+        <span class="chip ce">ENTREGADO</span><div class="pco">-34.9010° S<br>-56.1882° W</div>
+        <div class="pcon"><span class="pnum">// 06 — 2023</span><h2 class="pname">OASIS<br>PARK</h2>
+        <div class="pmeta"><div><div class="psl">Ubicación</div><div class="psv">Montevideo</div></div><div><div class="psl">Pisos</div><div class="psv">12</div></div><div><div class="psl">Unidades</div><div class="psv">36</div></div></div></div>
+    </div>
+</section>
+
+<div class="sb">
+    <div class="sc"><div class="sn" data-target="6" data-suf="">0</div><div class="sl">PROYECTOS ACTIVOS</div></div>
+    <div class="sc"><div class="sn" data-target="450" data-suf="+">0</div><div class="sl">INVERSORES</div></div>
+    <div class="sc"><div class="sn">$<span data-target="2" data-suf="B+">0</span></div><div class="sl">USD EN DESARROLLO</div></div>
+    <div class="sc"><div class="sn" data-target="12" data-suf="">0</div><div class="sl">EDIFICIOS CONSOLIDADOS</div></div>
+</div>
+
+<div class="ms">
+    <div class="mr" id="mq1">BELTRÁN&nbsp;BRIONES&nbsp;—&nbsp;LEGADOS&nbsp;URBANOS&nbsp;—&nbsp;<span class="mst">ARQUITECTURA&nbsp;PARAMÉTRICA&nbsp;—&nbsp;</span>BELTRÁN&nbsp;BRIONES&nbsp;—&nbsp;LEGADOS&nbsp;URBANOS&nbsp;—&nbsp;</div>
+    <div class="mr" id="mq2"><span class="mst">VANGUARDIA&nbsp;—&nbsp;DISEÑO&nbsp;—&nbsp;INGENIERÍA&nbsp;—&nbsp;</span>VANGUARDIA&nbsp;—&nbsp;DISEÑO&nbsp;—&nbsp;INGENIERÍA&nbsp;—&nbsp;<span class="mst">VANGUARDIA&nbsp;—&nbsp;</span></div>
+</div>
+
+<footer class="pf" id="pf">
+    <div>
+        <h2 class="ft">
+            <span class="lw"><span class="wd" id="fw1">¿ENCONTRASTE</span></span>
+            <span class="lw"><span class="wd ac" id="fw2">TU INVERSIÓN</span></span>
+            <span class="lw"><span class="wd" id="fw3">IDEAL?</span></span>
+        </h2>
+    </div>
+    <div class="btc" id="cta">INICIAR<br>CONSULTA</div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+window.onload = function(){
+
+// CURSOR
+const cdot=document.getElementById('cdot'),cfol=document.getElementById('cfol'),ctxt=document.getElementById('ctxt');
+let mx=innerWidth/2,my=innerHeight/2,fx=mx,fy=my;
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;gsap.set(cdot,{x:mx,y:my});gsap.to(ctxt,{x:mx,y:my,duration:0.08});});
+gsap.ticker.add(()=>{fx+=(mx-fx)*0.1;fy+=(my-fy)*0.1;gsap.set(cfol,{x:fx,y:fy});});
+document.querySelectorAll('.pc').forEach(c=>{
+    c.addEventListener('mouseenter',()=>{ctxt.classList.add('on');cfol.style.opacity=0;});
+    c.addEventListener('mouseleave',()=>{ctxt.classList.remove('on');cfol.style.opacity=1;});
+});
+document.querySelectorAll('.fb,.back-btn,.btc').forEach(el=>{
+    el.addEventListener('mouseenter',()=>cfol.classList.add('big'));
+    el.addEventListener('mouseleave',()=>cfol.classList.remove('big'));
+});
+
+// PRELOADER — contador real
+const pFill=document.getElementById('pre-fill'),pPct=document.getElementById('pre-pct');
+gsap.to('#pre-logo',{opacity:1,y:0,duration:0.7,delay:0.1,ease:'power3.out'});
+gsap.to('#pre-sub',{opacity:1,duration:0.6,delay:0.3});
+let pObj={v:0};
+gsap.to(pObj,{v:100,duration:2.2,ease:'power2.inOut',
+    onUpdate:()=>{
+        pFill.style.width=pObj.v+'%';
+        pPct.textContent=Math.floor(pObj.v)+'%';
+    },
+    onComplete:()=>{
+        gsap.to('#pre',{yPercent:-100,duration:0.9,ease:'expo.inOut',delay:0.2,onComplete:()=>{
+            document.getElementById('pre').style.display='none';
+        }});
+        gsap.to('#hud',{opacity:1,duration:1,delay:0.6});
+        // Hero entrada con stagger de palabras
+        gsap.to('#ph-eye',{opacity:1,y:0,duration:0.8,delay:0.7,ease:'power3.out'});
+        gsap.to(['#pt1','#pt2','#pt3'],{y:'0%',opacity:1,duration:1.2,stagger:0.09,delay:0.8,ease:'expo.out'});
+        gsap.from('#ph-bg',{scale:1.25,duration:2.5,delay:0.3,ease:'power3.out'});
+        // Parallax hero
+        gsap.to('#ph-bg',{scrollTrigger:{trigger:'.ph',start:'top top',end:'bottom top',scrub:1.5},y:'22%',ease:'none'});
+        gsap.to('#ph-wm',{scrollTrigger:{trigger:'.ph',start:'top top',end:'60% top',scrub:1},opacity:0,scale:1.4,ease:'none'});
+    }
+});
+
+// MENÚ overlay
+const menuBtn = document.getElementById('menu-btn');
+const floatActions = document.getElementById('float-actions');
+const menuFloat = document.getElementById('menu-float');
+const menuOverlay = document.getElementById('menu-overlay');
+const hud = document.getElementById('hud');
+const menuLinks = document.querySelectorAll('.menu-link');
+let isMenuOpen = false;
+const menuTl = gsap.timeline({ paused: true });
+menuTl.to(menuOverlay,{ clipPath:"polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration:0.8, ease:"expo.inOut" });
+menuTl.from(menuLinks,{ x:-50, opacity:0, stagger:0.1, duration:0.6, ease:"power3.out" },"-=0.4");
+menuTl.from(".menu-footer-text",{ opacity:0, y:20, duration:0.4 },"-=0.4");
+
+menuBtn.addEventListener('click', () => {
+    isMenuOpen = !isMenuOpen;
+    if(isMenuOpen){
+        menuBtn.innerText = "CERRAR";
+        menuBtn.classList.add("open");
+        hud.classList.add("menu-open-mode");
+        menuTl.play();
+        if (floatActions) floatActions.classList.add('visible');
+    } else {
+        menuBtn.innerText = "MENÚ";
+        menuBtn.classList.remove("open");
+        hud.classList.remove("menu-open-mode");
+        menuTl.reverse();
+    }
+});
+
+// El botón flotante abre/cierra el mismo menú
+if (menuFloat) menuFloat.addEventListener('click', () => menuBtn.click());
+
+// MENÚ FLOAT + HUD: misma lógica que inicio
+// - Top (<120px): HUD visible, float oculto
+// - Scroll down: HUD oculto, float oculto
+// - Scroll up: HUD oculto, float visible
+if (floatActions && menuFloat && hud) {
+    let lastY = window.scrollY;
+    const showHud = () => { hud.style.opacity = 1; };
+    const hideHud = () => { hud.style.opacity = 0; };
+    const showFloat = () => floatActions.classList.add('visible');
+    const hideFloat = () => floatActions.classList.remove('visible');
+
+    hideFloat();
+
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const delta = y - lastY;
+
+        if (isMenuOpen) { showFloat(); hideHud(); lastY = y; return; }
+
+        if (y < 120) { showHud(); hideFloat(); lastY = y; return; }
+
+        if (delta > 4) { hideHud(); hideFloat(); }
+        if (delta < -4) { hideHud(); showFloat(); }
+
+        lastY = y;
+    }, { passive: true });
+}
+
+// CARDS — clip-path reveal + parallax individual
+document.querySelectorAll('.pc').forEach((card,i)=>{
+    const wrap=card.querySelector('.piw'),img=card.querySelector('.pi');
+    ScrollTrigger.create({
+        trigger:card,start:'top 88%',
+        onEnter:()=>{
+            const delay=(i%2)*0.14;
+            gsap.to(card,{opacity:1,y:0,duration:1,delay,ease:'power3.out'});
+            gsap.to(wrap,{clipPath:'inset(0% 0 0 0)',duration:1.2,delay,ease:'expo.out'});
+            gsap.to(img,{scale:1.0,duration:1.5,delay,ease:'expo.out'});
+            setTimeout(()=>card.classList.add('rv'),delay*1000+100);
+        }
+    });
+    // Parallax scroll suave por imagen
+    gsap.to(img,{scrollTrigger:{trigger:card,start:'top bottom',end:'bottom top',scrub:1.2},y:'-10%',ease:'none'});
+});
+
+// STATS counters + stagger entrada
+ScrollTrigger.create({trigger:'.sb',start:'top 80%',onEnter:()=>{
+    gsap.to('.sc',{opacity:1,y:0,duration:0.9,stagger:0.12,ease:'power3.out'});
+    document.querySelectorAll('[data-target]').forEach(el=>{
+        const t=parseFloat(el.dataset.target),s=el.dataset.suf||'';
+        let o={v:0};
+        gsap.to(o,{v:t,duration:2,ease:'power2.out',onUpdate:()=>{el.textContent=Math.floor(o.v)+s;}});
+    });
+}});
+
+// MARQUEE bidireccional con scrub
+gsap.to('#mq1',{scrollTrigger:{trigger:'.ms',start:'top bottom',end:'bottom top',scrub:1},x:'-18%',ease:'none'});
+gsap.to('#mq2',{scrollTrigger:{trigger:'.ms',start:'top bottom',end:'bottom top',scrub:1},x:'12%',ease:'none'});
+
+// FOOTER title stagger
+ScrollTrigger.create({trigger:'#pf',start:'top 75%',onEnter:()=>{
+    gsap.to(['#fw1','#fw2','#fw3'],{y:0,opacity:1,duration:1.1,stagger:0.1,ease:'expo.out'});
+}});
+
+// BTN magnético
+const cta=document.getElementById('cta');
+document.getElementById('pf').addEventListener('mousemove',e=>{
+    const r=cta.getBoundingClientRect();
+    gsap.to(cta,{x:(e.clientX-(r.left+r.width/2))*0.38,y:(e.clientY-(r.top+r.height/2))*0.38,duration:0.6,ease:'power3.out'});
+});
+document.getElementById('pf').addEventListener('mouseleave',()=>{
+    gsap.to(cta,{x:0,y:0,duration:1,ease:'elastic.out(1,0.4)'});
+});
+
+// CTA => contacto
+cta.addEventListener('click', () => {
+    window.location.href = 'contacto.html';
+});
+
+// FILTROS
+document.querySelectorAll('.fb').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const f=btn.dataset.filter;
+        let cnt=0;
+        document.querySelectorAll('.pc').forEach(c=>{
+            const show=f==='all'||c.dataset.status===f;
+            if(show)cnt++;
+            gsap.to(c,{opacity:show?1:0.1,scale:show?1:0.96,duration:0.5,ease:'power2.out'});
+        });
+        document.getElementById('fc').textContent=String(cnt).padStart(2,'0')+' PROYECTOS';
+    });
+});
+
+window.addEventListener('resize',()=>ScrollTrigger.refresh());
+};
+</script>
+</body>
+</html>

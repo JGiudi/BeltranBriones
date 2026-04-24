@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROYECTO — BELTRÁN BRIONES</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;400;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+    :root{--lb:#85A5B6;--db:#1A242F;--w:#fff;--ow:#F4F6F8;--g:#C9A84C;}
+    html,body{height:100%;background:var(--ow);font-family:'Inter',sans-serif;color:var(--db);cursor:none;}
+    .noise{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+    .cdot{position:fixed;top:0;left:0;width:5px;height:5px;background:var(--g);border-radius:50%;transform:translate(-50%,-50%);z-index:10000;pointer-events:none;}
+    .cfol{position:fixed;top:0;left:0;width:32px;height:32px;border:1px solid var(--lb);border-radius:50%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;transition:width .3s,height .3s,background .3s,border-color .3s;}
+    .cfol.big{width:80px;height:80px;background:rgba(133,165,182,0.08);border-color:transparent;}
+    .btn{cursor:none;}
+
+    /* --- MENÚ OVERLAY (mismo sistema que inicioV2) --- */
+    .menu-btn{
+      font-family:'JetBrains Mono', monospace;font-size:10px;font-weight:800;
+      color:var(--db);letter-spacing:0.2em;text-transform:uppercase;
+      cursor:none;pointer-events:auto;padding:10px 20px;
+      background:rgba(244,246,248,0.8);border:1px solid rgba(133,165,182,0.3);
+      border-radius:2px;backdrop-filter:blur(4px);transition:all 0.3s ease;
+    }
+    .menu-btn:hover{background:var(--db);color:var(--w);}
+    .menu-btn.open{background:transparent;color:var(--g);border-color:rgba(201,168,76,0.4);backdrop-filter:none;}
+    .menu-overlay{
+      position:fixed;top:0;left:0;width:100vw;height:100vh;
+      background-color:var(--db);z-index:99;
+      display:flex;flex-direction:column;justify-content:center;align-items:center;
+      clip-path:polygon(0 0,100% 0,100% 0,0 0);
+    }
+    .menu-nav{display:flex;flex-direction:column;gap:4vh;text-align:center;}
+    .menu-link{
+      font-size:clamp(4rem,8vw,10rem);font-weight:900;text-transform:uppercase;
+      color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,0.2);
+      cursor:none;transition:color 0.4s,-webkit-text-stroke 0.4s,transform 0.4s cubic-bezier(0.16,1,0.3,1);
+      line-height:0.9;letter-spacing:-0.04em;pointer-events:auto;display:inline-block;text-decoration:none;
+    }
+    .menu-link:hover{color:var(--lb);-webkit-text-stroke:1.5px var(--lb);transform:translateX(30px);}
+    .menu-footer-text{position:absolute;bottom:5vh;font-family:'JetBrains Mono';font-size:10px;color:var(--g);letter-spacing:0.3em;text-transform:uppercase;opacity:0;}
+
+    /* MENÚ FLOAT (aparece al subir, se oculta al bajar) */
+    .menu-float{
+      position:fixed;top:2vw;right:2vw;z-index:101;
+      opacity:0;transform:translateY(-14px);
+      pointer-events:none;
+      transition:opacity 0.25s ease, transform 0.25s ease;
+    }
+    .menu-float.visible{opacity:1;transform:translateY(0);pointer-events:auto;}
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div id="cdot" class="cdot"></div>
+  <div id="cfol" class="cfol"></div>
+
+  <div class="menu-overlay" id="menu-overlay">
+    <nav class="menu-nav">
+      <a class="menu-link" href="inicioV2.html">INICIO</a>
+      <a class="menu-link" href="proyectos.html">PROYECTOS</a>
+      <a class="menu-link" href="contacto.html">CONTACTO</a>
+    </nav>
+    <div class="menu-footer-text">BELTRÁN BRIONES ARCHITECTURE</div>
+  </div>
+
+  <!-- BOTÓN MENÚ FLOTANTE -->
+  <button class="menu-btn btn menu-float" id="menu-float" type="button">MENÚ</button>
+
+  <main class="min-h-screen relative z-10 flex items-center justify-center px-6">
+    <div class="max-w-3xl w-full">
+      <div class="flex items-start justify-between gap-6">
+        <div>
+          <div class="font-[JetBrains_Mono] text-[10px] tracking-[0.4em] uppercase text-[rgba(26,36,47,0.45)]">
+            Router de proyecto
+          </div>
+          <h1 class="mt-4 text-[clamp(2.5rem,6vw,5rem)] font-black tracking-[-0.06em] leading-[0.9] uppercase">
+            Cargando
+            <span class="text-[color:var(--lb)]">Proyecto</span>
+          </h1>
+          <p id="msg" class="mt-6 text-lg font-light leading-[1.8] text-[rgba(26,36,47,0.65)]">
+            Preparando la vista…
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="proyectos.html" class="btn font-[JetBrains_Mono] text-[10px] font-extrabold tracking-[0.2em] uppercase px-5 py-3 border border-[rgba(133,165,182,0.35)] bg-[rgba(244,246,248,0.9)] rounded-[2px] backdrop-blur hover:bg-[color:var(--db)] hover:text-white transition">
+            ← Proyectos
+          </a>
+          <button class="menu-btn btn" id="menu-btn" type="button">MENÚ</button>
+        </div>
+      </div>
+
+      <div class="mt-10 border-t border-[rgba(26,36,47,0.1)] pt-8 flex flex-wrap gap-3">
+        <a class="btn font-[JetBrains_Mono] text-[9px] tracking-[0.3em] uppercase px-4 py-3 border border-[rgba(26,36,47,0.12)] rounded-[2px] hover:border-[color:var(--db)] transition"
+           href="proyecto.html?id=1">01 · Brigós · Núñez</a>
+        <a class="btn font-[JetBrains_Mono] text-[9px] tracking-[0.3em] uppercase px-4 py-3 border border-[rgba(26,36,47,0.12)] rounded-[2px] hover:border-[color:var(--db)] transition"
+           href="proyecto.html?id=2">02 · Brigós · Recoleta</a>
+        <a class="btn font-[JetBrains_Mono] text-[9px] tracking-[0.3em] uppercase px-4 py-3 border border-[rgba(26,36,47,0.12)] rounded-[2px] hover:border-[color:var(--db)] transition"
+           href="proyecto.html?id=3">03 · Casa · Huidobro</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Cursor
+    const cdot = document.getElementById('cdot');
+    const cfol = document.getElementById('cfol');
+    let mx = innerWidth/2, my = innerHeight/2, fx = mx, fy = my;
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      cdot.style.transform = `translate(${mx}px, ${my}px)`;
+    });
+    const tick = () => {
+      fx += (mx - fx) * 0.12;
+      fy += (my - fy) * 0.12;
+      cfol.style.transform = `translate(${fx}px, ${fy}px)`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+    document.querySelectorAll('a,button,.btn').forEach(el => {
+      el.addEventListener('mouseenter', () => cfol.classList.add('big'));
+      el.addEventListener('mouseleave', () => cfol.classList.remove('big'));
+    });
+
+    // Router por id
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const msg = document.getElementById('msg');
+
+    // MENÚ overlay (GSAP)
+    const menuBtn = document.getElementById('menu-btn');
+    const menuOverlay = document.getElementById('menu-overlay');
+    const menuLinks = document.querySelectorAll('.menu-link');
+    const menuFloat = document.getElementById('menu-float');
+    let isMenuOpen = false;
+    const menuTl = gsap.timeline({ paused: true });
+    menuTl.to(menuOverlay,{ clipPath:"polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration:0.8, ease:"expo.inOut" });
+    menuTl.from(menuLinks,{ x:-50, opacity:0, stagger:0.1, duration:0.6, ease:"power3.out" },"-=0.4");
+    menuTl.from(".menu-footer-text",{ opacity:0, y:20, duration:0.4 },"-=0.4");
+
+    menuBtn.addEventListener('click', () => {
+      isMenuOpen = !isMenuOpen;
+      if(isMenuOpen){
+        menuBtn.innerText = "CERRAR";
+        menuBtn.classList.add("open");
+        menuTl.play();
+        if (menuFloat) menuFloat.classList.add('visible');
+      } else {
+        menuBtn.innerText = "MENÚ";
+        menuBtn.classList.remove("open");
+        menuTl.reverse();
+      }
+    });
+
+    // El botón flotante abre/cierra el mismo menú
+    if (menuFloat) {
+      menuFloat.addEventListener('click', () => menuBtn.click());
+    }
+
+    // MENÚ FLOAT: dirección de scroll
+    if (menuFloat) {
+      let lastY = window.scrollY;
+      const show = () => menuFloat.classList.add('visible');
+      const hide = () => menuFloat.classList.remove('visible');
+      hide();
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const delta = y - lastY;
+        if (isMenuOpen) { show(); lastY = y; return; }
+        if (y < 120) { hide(); lastY = y; return; }
+        if (delta > 4) hide();
+        if (delta < -4) show();
+        lastY = y;
+      }, { passive: true });
+    }
+
+    const routes = {
+      "1": "proyecto (9).html",
+      "2": "proyecto2.html",
+      "3": "proyecto3.html",
+    };
+
+    if (id && routes[id]) {
+      msg.textContent = `Redirigiendo a Proyecto ${id}…`;
+      // Mantiene "proyecto.html?id=..." como punto de entrada pero usa las páginas existentes
+      window.location.replace(routes[id] + `?from=proyecto&id=${encodeURIComponent(id)}`);
+    } else if (id) {
+      msg.textContent = `El Proyecto ${id} todavía no tiene página. Volvé al listado para ver los disponibles.`;
+      document.title = `PROYECTO ${id} — BELTRÁN BRIONES`;
+    } else {
+      msg.textContent = `Falta el parámetro "id". Elegí un proyecto desde el listado.`;
+    }
+  </script>
+</body>
+</html>
+

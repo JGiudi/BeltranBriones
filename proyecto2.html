@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRIGÓS RECOLETA — BELTRÁN BRIONES</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;400;800;900&family=JetBrains+Mono:wght@100;400;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+:root{--lb:#85A5B6;--db:#1A242F;--w:#fff;--ow:#F4F6F8;--g:#C9A84C;--ac:#4A7B6F;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;background:var(--db);font-family:'Inter',sans-serif;color:var(--w);cursor:none;overflow-x:hidden;}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+/* CURSOR */
+.cdot{position:fixed;top:0;left:0;width:6px;height:6px;background:var(--ac);border-radius:50%;transform:translate(-50%,-50%);z-index:10000;pointer-events:none;}
+.cfol{position:fixed;top:0;left:0;width:36px;height:36px;border:1px solid rgba(74,123,111,0.5);border-radius:50%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;transition:width .35s cubic-bezier(0.16,1,0.3,1),height .35s cubic-bezier(0.16,1,0.3,1);}
+.cfol.big{width:90px;height:90px;border-color:transparent;background:rgba(74,123,111,0.07);}
+/* PRELOADER */
+#pre{position:fixed;inset:0;background:var(--db);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;}
+#pre-logo{font-size:clamp(1.5rem,4vw,3rem);font-weight:900;letter-spacing:-0.05em;color:var(--w);text-transform:uppercase;opacity:0;transform:translateY(24px);}
+#pre-sub{font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.6em;color:var(--ac);opacity:0;text-transform:uppercase;}
+.pre-bar{width:220px;height:1px;background:rgba(255,255,255,0.08);}
+#pre-fill{width:0%;height:100%;background:var(--ac);}
+#pre-pct{font-family:'JetBrains Mono';font-size:9px;color:rgba(255,255,255,0.2);letter-spacing:0.4em;}
+/* HUD */
+.hud{position:fixed;top:0;left:0;width:100vw;z-index:100;pointer-events:none;padding:2.2vw;display:flex;justify-content:space-between;align-items:flex-start;font-family:'JetBrains Mono';font-size:8px;letter-spacing:0.45em;font-weight:700;text-transform:uppercase;opacity:0;}
+.hv{color:var(--ac);}
+.back-btn{pointer-events:auto;cursor:none;padding:11px 22px;background:rgba(26,36,47,0.7);border:1px solid rgba(74,123,111,0.25);border-radius:2px;backdrop-filter:blur(10px);font-family:'JetBrains Mono';font-size:9px;font-weight:800;color:rgba(255,255,255,0.6);letter-spacing:0.25em;text-transform:uppercase;transition:all .3s;text-decoration:none;display:inline-block;}
+.back-btn:hover{background:var(--ac);color:var(--w);border-color:var(--ac);}
+
+/* --- MENÚ OVERLAY (mismo sistema que inicioV2) --- */
+.menu-btn{
+    font-family:'JetBrains Mono', monospace;font-size:9px;font-weight:800;
+    color:rgba(255,255,255,0.6);letter-spacing:0.25em;text-transform:uppercase;
+    cursor:none;pointer-events:auto;padding:11px 22px;
+    background:rgba(26,36,47,0.7);border:1px solid rgba(74,123,111,0.25);
+    border-radius:2px;backdrop-filter:blur(10px);transition:all 0.3s ease;
+}
+.menu-btn:hover{background:var(--ac);color:var(--w);border-color:var(--ac);}
+.menu-btn.open{background:transparent;color:var(--g);border-color:rgba(201,168,76,0.35);backdrop-filter:none;}
+.menu-overlay{
+    position:fixed;top:0;left:0;width:100vw;height:100vh;
+    background-color:var(--db);z-index:99;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    clip-path:polygon(0 0,100% 0,100% 0,0 0);
+}
+.menu-nav{display:flex;flex-direction:column;gap:4vh;text-align:center;}
+.menu-link{
+    font-size:clamp(4rem,8vw,10rem);font-weight:900;text-transform:uppercase;
+    color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,0.2);
+    cursor:none;transition:color 0.4s,-webkit-text-stroke 0.4s,transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    line-height:0.9;letter-spacing:-0.04em;pointer-events:auto;display:inline-block;text-decoration:none;
+}
+.menu-link:hover{color:var(--lb);-webkit-text-stroke:1.5px var(--lb);transform:translateX(30px);}
+.menu-footer-text{position:absolute;bottom:5vh;font-family:'JetBrains Mono';font-size:10px;color:var(--g);letter-spacing:0.3em;text-transform:uppercase;opacity:0;}
+.hud.menu-open-mode{color:var(--w);}
+.hud.menu-open-mode .hv{color:var(--g);}
+.hud.menu-open-mode .back-btn{border-color:rgba(201,168,76,0.25);background:rgba(26,36,47,0.25);color:rgba(255,255,255,0.7);}
+.hud.menu-open-mode .back-btn:hover{background:var(--g);color:var(--db);border-color:var(--g);}
+
+/* FLOAT ACTIONS (volver + menú juntos) */
+.float-actions{
+    position:fixed;top:2.2vw;right:2.2vw;z-index:101;
+    display:flex;gap:12px;align-items:center;
+    opacity:0;transform:translateY(-14px);
+    pointer-events:none;
+    transition:opacity 0.35s cubic-bezier(0.16,1,0.3,1), transform 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+.float-actions.visible{opacity:1;transform:translateY(0);pointer-events:auto;}
+
+/* ── HERO — texto centrado con número enorme ── */
+.hero{height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.2) saturate(0.2) hue-rotate(20deg);transform:scale(1.08);}
+.hov{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(26,36,47,0.3) 0%,rgba(26,36,47,0.95) 100%);}
+.hero-num{position:absolute;font-size:clamp(20rem,45vw,60rem);font-weight:900;color:rgba(255,255,255,0.03);letter-spacing:-0.1em;line-height:1;pointer-events:none;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;}
+.htag{font-family:'JetBrains Mono';font-size:9px;color:var(--ac);letter-spacing:0.7em;margin-bottom:4vh;display:block;opacity:0;transform:translateY(16px);}
+.htitle{font-size:clamp(5rem,13vw,19rem);font-weight:900;letter-spacing:-0.07em;line-height:0.82;text-transform:uppercase;position:relative;z-index:2;}
+.htitle .hl{overflow:hidden;display:block;}
+.htitle .hw{display:inline-block;opacity:0;transform:translateY(115%);}
+.htitle .ac{color:var(--ac);}
+/* Línea divisoria bajo el título */
+.hero-divider{width:0;height:1px;background:linear-gradient(to right,transparent,var(--ac),transparent);margin:4vh auto;opacity:0;}
+.hero-sub{font-family:'JetBrains Mono';font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:0.5em;text-transform:uppercase;opacity:0;transform:translateY(10px);}
+/* coords lateral izq */
+.hcoords{position:absolute;left:5.5vw;bottom:6vh;font-family:'JetBrains Mono';font-size:9px;color:rgba(255,255,255,0.2);letter-spacing:0.2em;line-height:2;opacity:0;z-index:10;text-align:left;}
+.h-scroll-bottom{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;}
+.hsb-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--ac),transparent);animation:sbAnim 2s ease-in-out infinite;}
+@keyframes sbAnim{0%,100%{opacity:.3;transform:scaleY(.8)}50%{opacity:1;transform:scaleY(1)}}
+.hsb-txt{font-family:'JetBrains Mono';font-size:7px;color:rgba(255,255,255,0.2);letter-spacing:0.5em;text-transform:uppercase;}
+
+/* ── SPECS horizontal strip ── */
+.ss{background:rgba(10,15,20,.98);display:flex;flex-wrap:wrap;border-top:1px solid rgba(74,123,111,0.15);border-bottom:1px solid rgba(74,123,111,0.08);}
+.si2{flex:1;min-width:130px;padding:3.5vh 3vw;border-right:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(18px);}
+.si2:last-child{border-right:none;}
+.slab{font-family:'JetBrains Mono';font-size:7px;color:rgba(255,255,255,0.22);letter-spacing:0.45em;text-transform:uppercase;}
+.sval{font-size:clamp(1rem,1.8vw,1.7rem);font-weight:200;color:var(--w);letter-spacing:-0.01em;}
+.sval.ac{color:var(--ac);}
+
+/* ── DESCRIPCIÓN — texto a la derecha con imagen grande a la izq ── */
+.sdesc{display:grid;grid-template-columns:1.3fr 1fr;min-height:90vh;background:var(--db);}
+.sdesc-img{position:relative;overflow:hidden;}
+.sdesc-img img{width:100%;height:100%;object-fit:cover;filter:saturate(0.5) brightness(0.75);transform:scale(1.06);}
+.sdesc-img::after{content:'';position:absolute;right:0;top:0;bottom:0;width:40%;background:linear-gradient(to right,transparent,var(--db));}
+.sdesc-txt{padding:10vh 6vw 10vh 4vw;display:flex;flex-direction:column;justify-content:center;}
+.de{font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.55em;color:var(--ac);margin-bottom:3vh;display:block;opacity:0;text-transform:uppercase;}
+.dt .hl{overflow:hidden;display:block;}
+.dt .hw2{font-size:clamp(2.5rem,4.5vw,6rem);font-weight:900;letter-spacing:-0.04em;line-height:0.88;text-transform:uppercase;display:inline-block;opacity:0;transform:translateY(105%);}
+.db2{font-size:1rem;font-weight:200;line-height:1.85;color:rgba(255,255,255,0.4);margin-top:4vh;opacity:0;transform:translateY(18px);}
+.dcta{margin-top:5vh;display:inline-flex;align-items:center;gap:14px;font-family:'JetBrains Mono';font-size:9px;font-weight:700;letter-spacing:0.35em;text-transform:uppercase;color:var(--ac);border-bottom:1px solid rgba(74,123,111,0.4);padding-bottom:10px;text-decoration:none;transition:all .3s;opacity:0;}
+.dcta:hover{gap:20px;border-color:var(--ac);}
+.dcta svg{transition:transform .3s;}
+.dcta:hover svg{transform:translateX(6px);}
+
+/* ── UNIDADES — selector de tipologías ── */
+.sunid{background:rgba(6,10,15,.98);padding:14vh 5.5vw;}
+.ue{font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.55em;color:var(--ac);margin-bottom:2vh;display:block;opacity:0;text-transform:uppercase;}
+.ut .hl{overflow:hidden;display:block;}
+.ut .hw2{font-size:clamp(3rem,6vw,8rem);font-weight:900;letter-spacing:-0.045em;line-height:0.82;text-transform:uppercase;display:inline-block;opacity:0;transform:translateY(105%);}
+.unit-tabs{display:flex;gap:0;margin-top:6vh;border:1px solid rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;opacity:0;transform:translateY(20px);}
+.utab{flex:1;padding:16px 10px;text-align:center;font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.3);cursor:none;background:transparent;border:none;border-right:1px solid rgba(255,255,255,0.06);transition:all .3s;}
+.utab:last-child{border-right:none;}
+.utab.on{color:var(--w);background:var(--ac);}
+.utab:hover{color:rgba(255,255,255,0.7);}
+.unit-panel{display:none;margin-top:4vh;grid-template-columns:1fr 1fr;gap:6vw;align-items:center;opacity:0;}
+.unit-panel.on{display:grid;}
+.unit-plan{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:3px;padding:4vh;display:flex;align-items:center;justify-content:center;}
+.unit-plan svg{width:100%;max-width:350px;}
+.unit-info{display:flex;flex-direction:column;gap:4vh;}
+.unit-stat{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:3vh;}
+.unit-stat:last-child{border-bottom:none;padding-bottom:0;}
+.ust-label{font-family:'JetBrains Mono';font-size:8px;color:rgba(255,255,255,0.25);letter-spacing:0.4em;text-transform:uppercase;}
+.ust-val{font-size:2.5rem;font-weight:900;color:var(--ac);letter-spacing:-0.04em;line-height:1;}
+.ust-sub{font-family:'JetBrains Mono';font-size:8px;color:rgba(255,255,255,0.25);letter-spacing:0.25em;}
+
+/* ── GALERÍA GRID ── */
+.sgal{background:var(--db);padding:14vh 5.5vw;}
+.sgal-ey{font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.55em;color:var(--ac);margin-bottom:6vh;display:block;opacity:0;text-transform:uppercase;}
+.gal-grid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:1.5vw;}
+.gi{overflow:hidden;border-radius:3px;position:relative;}
+.gi:nth-child(1){grid-column:span 2;height:55vh;}
+.gi:nth-child(2){height:55vh;}
+.gi:nth-child(3){height:35vh;}
+.gi:nth-child(4){grid-column:span 2;height:35vh;}
+.gimg{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);transition:transform .9s cubic-bezier(0.25,1,0.5,1),filter .6s;}
+.gi:hover .gimg{transform:scale(1.0);filter:brightness(.8);}
+.gi-num{position:absolute;bottom:16px;left:20px;font-family:'JetBrains Mono';font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:0.3em;}
+
+/* ── AMENITIES horizontal ── */
+.sam{background:rgba(10,15,20,.98);padding:14vh 5.5vw;}
+.am-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8vh;flex-wrap:wrap;gap:4vh;}
+.amt .hl{overflow:hidden;display:block;}
+.amt .hw2{font-size:clamp(3rem,7vw,10rem);font-weight:900;letter-spacing:-0.055em;line-height:0.8;text-transform:uppercase;display:inline-block;opacity:0;transform:translateY(105%);}
+.am-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0;background:rgba(255,255,255,0.04);}
+.amc{padding:5vh 4vw;border-bottom:1px solid rgba(255,255,255,0.05);border-right:1px solid rgba(255,255,255,0.05);display:flex;align-items:flex-start;gap:3vw;opacity:0;transform:translateX(-30px);}
+.amc:nth-child(even){border-right:none;}
+.amc:nth-last-child(-n+2){border-bottom:none;}
+.amc:hover{background:rgba(74,123,111,0.05);}
+.ami{color:var(--ac);flex-shrink:0;margin-top:3px;}
+.am-body{display:flex;flex-direction:column;gap:8px;}
+.amn{font-size:1.1rem;font-weight:800;text-transform:uppercase;letter-spacing:0.02em;}
+.amd{font-size:.88rem;font-weight:200;color:rgba(255,255,255,0.3);line-height:1.65;}
+
+/* ── CTA con precio destacado ── */
+.sinv{background:var(--db);padding:14vh 5.5vw;display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:center;position:relative;}
+.sinv::before{content:'';position:absolute;top:0;left:5.5vw;right:5.5vw;height:1px;background:linear-gradient(to right,transparent,rgba(74,123,111,0.3),transparent);}
+.inv-left{}
+.iet{font-family:'JetBrains Mono';font-size:9px;letter-spacing:0.6em;color:var(--ac);margin-bottom:2vh;display:block;opacity:0;text-transform:uppercase;}
+.it .hl{overflow:hidden;display:block;}
+.it .hw2{font-size:clamp(2.5rem,5.5vw,7.5rem);font-weight:900;letter-spacing:-0.05em;line-height:0.85;text-transform:uppercase;display:inline-block;opacity:0;transform:translateY(105%);}
+.is{font-size:1rem;font-weight:200;color:rgba(255,255,255,0.35);margin-top:3vh;line-height:1.8;opacity:0;transform:translateY(16px);}
+.inv-right{display:flex;flex-direction:column;gap:4vh;align-items:flex-start;}
+.precio-box{border:1px solid rgba(74,123,111,0.25);border-radius:4px;padding:4vh 4vw;opacity:0;transform:translateY(20px);}
+.precio-label{font-family:'JetBrains Mono';font-size:8px;color:rgba(255,255,255,0.25);letter-spacing:0.4em;text-transform:uppercase;margin-bottom:1.5vh;}
+.precio-val{font-size:clamp(2.5rem,5vw,6rem);font-weight:900;color:var(--ac);letter-spacing:-0.04em;line-height:1;}
+.precio-sub{font-family:'JetBrains Mono';font-size:8px;color:rgba(255,255,255,0.25);letter-spacing:0.25em;margin-top:1vh;}
+.bmc{display:inline-flex;align-items:center;gap:14px;font-family:'JetBrains Mono';font-size:9px;font-weight:800;letter-spacing:0.3em;text-transform:uppercase;color:var(--w);background:var(--ac);padding:18px 32px;border-radius:3px;cursor:none;transition:all .4s cubic-bezier(0.16,1,0.3,1);opacity:0;transform:translateY(14px);}
+.bmc:hover{background:var(--w);color:var(--ac);gap:20px;}
+@media(max-width:768px){.sdesc,.sinv,.am-list{grid-template-columns:1fr;}.gal-grid{grid-template-columns:1fr;}.gi:nth-child(n){grid-column:span 1;}}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="pre"><div id="pre-logo">BRIGÓS RECOLETA</div><div id="pre-sub">BELTRÁN BRIONES · PROYECTO 02</div><div class="pre-bar"><div id="pre-fill"></div></div><div id="pre-pct">0%</div></div>
+<div id="cdot" class="cdot"></div>
+<div id="cfol" class="cfol"></div>
+<div class="menu-overlay" id="menu-overlay">
+    <nav class="menu-nav">
+        <a class="menu-link" href="inicioV2.html">INICIO</a>
+        <a class="menu-link" href="proyectos.html">PROYECTOS</a>
+        <a class="menu-link" href="contacto.html">CONTACTO</a>
+    </nav>
+    <div class="menu-footer-text">BELTRÁN BRIONES ARCHITECTURE</div>
+</div>
+<div class="hud" id="hud">
+    <div>PROYECTO: <span class="hv">02 — BRIGÓS · RECOLETA</span></div>
+    <div style="display:flex;gap:16px;align-items:center;pointer-events:auto;">
+        <a href="proyectos.html" class="back-btn">← PROYECTOS</a>
+        <div class="menu-btn" id="menu-btn">MENÚ</div>
+    </div>
+</div>
+
+<!-- FLOAT: volver + menú -->
+<div class="float-actions" id="float-actions">
+    <a href="proyectos.html" class="back-btn">← PROYECTOS</a>
+    <div class="menu-btn" id="menu-float">MENÚ</div>
+</div>
+
+<!-- HERO CENTRADO -->
+<section class="hero">
+    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2400&auto=format&fit=crop" class="hero-img" id="hi" alt="">
+    <div class="hov"></div>
+    <div class="hero-num" id="hnum">02</div>
+    <div style="position:relative;z-index:10;">
+        <span class="htag" id="htag">// 02 — EN CONSTRUCCIÓN · RECOLETA · UNIDADES 1 A 3 AMB</span>
+        <h1 class="htitle">
+            <span class="hl"><span class="hw" id="hw1">BRIGÓS</span></span>
+            <span class="hl"><span class="hw ac" id="hw2">RECOLETA</span></span>
+        </h1>
+        <div class="hero-divider" id="hdiv"></div>
+        <div class="hero-sub" id="hsub">13 PISOS · 1 A 3 AMBIENTES · RECOLETA, CABA</div>
+    </div>
+    <div class="hcoords" id="hco">-34.5882° S · -58.3920° W<br>RECOLETA · CABA<br>EN CONSTRUCCIÓN</div>
+    <div class="h-scroll-bottom" id="hscr"><div class="hsb-line"></div><span class="hsb-txt">SCROLL</span></div>
+</section>
+
+<!-- SPECS -->
+<div class="ss" id="ss">
+    <div class="si2"><span class="slab">Tipología</span><span class="sval">Residencial & Oficinas</span></div>
+    <div class="si2"><span class="slab">Ubicación</span><span class="sval">Nordelta, Tigre</span></div>
+    <div class="si2"><span class="slab">Pisos</span><span class="sval sn" data-t="18">0</span></div>
+    <div class="si2"><span class="slab">Unidades</span><span class="sval sn" data-t="64">0</span></div>
+    <div class="si2"><span class="slab">Avance</span><span class="sval ac">OBRA 65%</span></div>
+    <div class="si2"><span class="slab">Entrega</span><span class="sval">Q2 2026</span></div>
+</div>
+
+<!-- DESCRIPCIÓN — imagen izq, texto der -->
+<section class="sdesc">
+    <div class="sdesc-img">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1600&auto=format&fit=crop" id="dimg" alt="">
+    </div>
+    <div class="sdesc-txt">
+        <span class="de" id="de1">// NATURALEZA Y ARQUITECTURA</span>
+        <h2 class="dt">
+            <span class="hl"><span class="hw2" id="dw1">VIVIR EN</span></span>
+            <span class="hl"><span class="hw2" id="dw2">EL AGUA</span></span>
+        </h2>
+        <p class="db2" id="db1">Zenith Complex emerge en el corazón de Nordelta con una propuesta única: arquitectura de borde lacustre integrada al paisaje natural. Cada unidad tiene vista directa al lago, con acceso privado a marina y senderos ecológicos.</p>
+        <p class="db2" id="db2" style="margin-top:2vh;">El complejo combina residencias premium con espacios de oficinas boutique, generando un ecosistema urbano autosuficiente en plena naturaleza.</p>
+        <a href="#unidades" class="dcta" id="dcta">VER UNIDADES <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    </div>
+</section>
+
+<!-- UNIDADES — selector de tipologías -->
+<section class="sunid" id="unidades">
+    <span class="ue" id="ue">// TIPOLOGÍAS DISPONIBLES</span>
+    <h2 class="ut">
+        <span class="hl"><span class="hw2" id="uw1">ELEGÍ</span></span>
+        <span class="hl"><span class="hw2" id="uw2">TU UNIDAD</span></span>
+    </h2>
+    <div class="unit-tabs" id="utabs">
+        <button class="utab on" data-unit="1">1 AMB</button>
+        <button class="utab" data-unit="2">2 AMB</button>
+        <button class="utab" data-unit="3">3 AMB</button>
+        <button class="utab" data-unit="of">OFICINA</button>
+    </div>
+
+    <!-- Panel 1 amb -->
+    <div class="unit-panel on" id="up-1">
+        <div class="unit-plan">
+            <svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="10" width="260" height="200" rx="2" fill="none" stroke="rgba(74,123,111,0.4)" stroke-width="1.5"/>
+                <line x1="10" y1="110" x2="270" y2="110" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                <line x1="150" y1="10" x2="150" y2="210" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                <rect x="11" y="11" width="138" height="98" fill="rgba(74,123,111,0.06)" stroke="rgba(74,123,111,0.3)" stroke-width="1"/>
+                <text x="80" y="58" font-family="JetBrains Mono" font-size="8" fill="rgba(255,255,255,0.5)" text-anchor="middle">LIVING</text>
+                <text x="80" y="70" font-family="JetBrains Mono" font-size="6" fill="rgba(255,255,255,0.25)" text-anchor="middle">28 m²</text>
+                <rect x="151" y="11" width="118" height="98" fill="rgba(74,123,111,0.04)" stroke="rgba(74,123,111,0.2)" stroke-width="1"/>
+                <text x="210" y="58" font-family="JetBrains Mono" font-size="8" fill="rgba(255,255,255,0.5)" text-anchor="middle">DORM.</text>
+                <text x="210" y="70" font-family="JetBrains Mono" font-size="6" fill="rgba(255,255,255,0.25)" text-anchor="middle">22 m²</text>
+                <rect x="11" y="111" width="80" height="98" fill="rgba(74,123,111,0.04)" stroke="rgba(74,123,111,0.2)" stroke-width="1"/>
+                <text x="51" y="162" font-family="JetBrains Mono" font-size="8" fill="rgba(255,255,255,0.5)" text-anchor="middle">BAÑO</text>
+                <text x="51" y="174" font-family="JetBrains Mono" font-size="6" fill="rgba(255,255,255,0.25)" text-anchor="middle">8 m²</text>
+                <rect x="92" y="111" width="177" height="98" fill="rgba(74,123,111,0.04)" stroke="rgba(74,123,111,0.2)" stroke-width="1"/>
+                <text x="180" y="162" font-family="JetBrains Mono" font-size="8" fill="rgba(255,255,255,0.5)" text-anchor="middle">COCINA + BALCÓN</text>
+                <text x="180" y="174" font-family="JetBrains Mono" font-size="6" fill="rgba(255,255,255,0.25)" text-anchor="middle">16 m²</text>
+            </svg>
+        </div>
+        <div class="unit-info">
+            <div class="unit-stat"><span class="ust-label">Superficie total</span><span class="ust-val">74 m²</span></div>
+            <div class="unit-stat"><span class="ust-label">Precio desde</span><span class="ust-val">USD 185.000</span><span class="ust-sub">FINANCIACIÓN DISPONIBLE</span></div>
+            <div class="unit-stat"><span class="ust-label">Disponibles</span><span class="ust-val">12 <span style="font-size:1.5rem;color:rgba(255,255,255,0.3)">unidades</span></span></div>
+        </div>
+    </div>
+    <div class="unit-panel" id="up-2">
+        <div class="unit-plan"><svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="260" height="200" rx="2" fill="none" stroke="rgba(74,123,111,0.4)" stroke-width="1.5"/><text x="140" y="115" font-family="JetBrains Mono" font-size="9" fill="rgba(255,255,255,0.3)" text-anchor="middle">2 AMBIENTES · 98 m²</text></svg></div>
+        <div class="unit-info"><div class="unit-stat"><span class="ust-label">Superficie total</span><span class="ust-val">98 m²</span></div><div class="unit-stat"><span class="ust-label">Precio desde</span><span class="ust-val">USD 245.000</span></div><div class="unit-stat"><span class="ust-label">Disponibles</span><span class="ust-val">18 <span style="font-size:1.5rem;color:rgba(255,255,255,0.3)">unidades</span></span></div></div>
+    </div>
+    <div class="unit-panel" id="up-3">
+        <div class="unit-plan"><svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="260" height="200" rx="2" fill="none" stroke="rgba(74,123,111,0.4)" stroke-width="1.5"/><text x="140" y="115" font-family="JetBrains Mono" font-size="9" fill="rgba(255,255,255,0.3)" text-anchor="middle">3 AMBIENTES · 142 m²</text></svg></div>
+        <div class="unit-info"><div class="unit-stat"><span class="ust-label">Superficie total</span><span class="ust-val">142 m²</span></div><div class="unit-stat"><span class="ust-label">Precio desde</span><span class="ust-val">USD 355.000</span></div><div class="unit-stat"><span class="ust-label">Disponibles</span><span class="ust-val">8 <span style="font-size:1.5rem;color:rgba(255,255,255,0.3)">unidades</span></span></div></div>
+    </div>
+    <div class="unit-panel" id="up-of">
+        <div class="unit-plan"><svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="260" height="200" rx="2" fill="none" stroke="rgba(74,123,111,0.4)" stroke-width="1.5"/><text x="140" y="115" font-family="JetBrains Mono" font-size="9" fill="rgba(255,255,255,0.3)" text-anchor="middle">OFICINA BOUTIQUE · 65 m²</text></svg></div>
+        <div class="unit-info"><div class="unit-stat"><span class="ust-label">Superficie</span><span class="ust-val">65 m²</span></div><div class="unit-stat"><span class="ust-label">Precio desde</span><span class="ust-val">USD 165.000</span></div><div class="unit-stat"><span class="ust-label">Disponibles</span><span class="ust-val">6 <span style="font-size:1.5rem;color:rgba(255,255,255,0.3)">oficinas</span></span></div></div>
+    </div>
+</section>
+
+<!-- GALERÍA GRID -->
+<section class="sgal">
+    <span class="sgal-ey" id="ge">// GALERÍA</span>
+    <div class="gal-grid">
+        <div class="gi"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1600&auto=format&fit=crop" class="gimg" alt=""><div class="gi-num">01</div></div>
+        <div class="gi"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1200&auto=format&fit=crop" class="gimg" alt=""><div class="gi-num">02</div></div>
+        <div class="gi"><img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=80&w=1200&auto=format&fit=crop" class="gimg" alt=""><div class="gi-num">03</div></div>
+        <div class="gi"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=1600&auto=format&fit=crop" class="gimg" alt=""><div class="gi-num">04</div></div>
+    </div>
+</section>
+
+<!-- AMENITIES horizontal -->
+<section class="sam">
+    <div class="am-header">
+        <h2 class="amt">
+            <span class="hl"><span class="hw2" id="aw1">AMENI</span></span>
+            <span class="hl"><span class="hw2" id="aw2">TIES</span></span>
+        </h2>
+        <div style="font-family:'JetBrains Mono';font-size:8px;color:rgba(255,255,255,0.2);letter-spacing:0.4em;max-width:260px;line-height:2;text-transform:uppercase;">// DISEÑADOS PARA LA VIDA EN LA NATURALEZA</div>
+    </div>
+    <div class="am-list">
+        <div class="amc"><div class="ami"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M4 20c0-8 6-14 10-16 4 2 10 8 10 16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M14 4v16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="am-body"><div class="amn">Marina Privada</div><div class="amd">Amarre propio para embarcaciones hasta 8m, con acceso exclusivo al Lago de Nordelta.</div></div></div>
+        <div class="amc"><div class="ami"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9" stroke="currentColor" stroke-width="1.2"/><path d="M14 5v9l6 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="am-body"><div class="amn">Rooftop Infinito</div><div class="amd">Piscina desbordante con vistas 360° al lago y la arboleda circundante.</div></div></div>
+        <div class="amc"><div class="ami"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M4 22l6-6 4 4 6-8 4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="am-body"><div class="amn">Senderos Eco</div><div class="amd">3km de senderos peatonales y ciclables integrados al ecosistema natural.</div></div></div>
+        <div class="amc"><div class="ami"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="4" y="8" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M10 8V6a4 4 0 018 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="am-body"><div class="amn">Business Center</div><div class="amd">Espacios de co-working con tecnología de punta y salas de reuniones equipadas.</div></div></div>
+        <div class="amc"><div class="ami"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M14 4c-5 0-9 4-9 9 0 3 2 6 5 8v3h8v-3c3-2 5-5 5-8 0-5-4-9-9-9z" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="am-body"><div class="amn">Wellness & Spa</div><div class="amd">Centro de bienestar con yoga al aire libre, sauna y sala de meditación con vista al lago.</div></div></div>
+        <div class="amc"><div class="ami"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M6 22V10l8-6 8 6v12" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><rect x="11" y="16" width="6" height="6" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="am-body"><div class="amn">Portería 24/7</div><div class="amd">Seguridad perimetral con CCTV, control de acceso biométrico y vigilancia permanente.</div></div></div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="sinv" id="sinv">
+    <div class="inv-left">
+        <span class="iet" id="iet">// INVERTÍ EN NORDELTA</span>
+        <h2 class="it">
+            <span class="hl"><span class="hw2" id="iw1">ASEGURÁ</span></span>
+            <span class="hl"><span class="hw2" id="iw2">TU LUGAR</span></span>
+        </h2>
+        <p class="is" id="is1">Rentabilidad proyectada del 14% anual en USD. Zona de altísima demanda con escasez de oferta. Los últimos cupos de preventa están disponibles por tiempo limitado.</p>
+    </div>
+    <div class="inv-right">
+        <div class="precio-box" id="pb1">
+            <div class="precio-label">PRECIO DE ENTRADA</div>
+            <div class="precio-val">USD 185K</div>
+            <div class="precio-sub">1 AMBIENTE · 74 M² · PISO LAGO</div>
+        </div>
+        <a class="bmc" id="mbtn" href="contacto.html">CONSULTAR AHORA <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    </div>
+</section>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+window.onload=function(){
+
+// CURSOR
+const cdot=document.getElementById('cdot'),cfol=document.getElementById('cfol');
+let mx=innerWidth/2,my=innerHeight/2,fx=mx,fy=my;
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;gsap.set(cdot,{x:mx,y:my});});
+gsap.ticker.add(()=>{fx+=(mx-fx)*0.09;fy+=(my-fy)*0.09;gsap.set(cfol,{x:fx,y:fy});});
+document.querySelectorAll('.back-btn,.utab,.bmc,.gi').forEach(el=>{
+    el.addEventListener('mouseenter',()=>cfol.classList.add('big'));
+    el.addEventListener('mouseleave',()=>cfol.classList.remove('big'));
+});
+
+// MENÚ overlay
+const menuBtn = document.getElementById('menu-btn');
+const menuOverlay = document.getElementById('menu-overlay');
+const hud = document.getElementById('hud');
+const menuLinks = document.querySelectorAll('.menu-link');
+const floatActions = document.getElementById('float-actions');
+const menuFloat = document.getElementById('menu-float');
+let isMenuOpen = false;
+const menuTl = gsap.timeline({ paused: true });
+menuTl.to(menuOverlay,{ clipPath:"polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration:0.8, ease:"expo.inOut" });
+menuTl.from(menuLinks,{ x:-50, opacity:0, stagger:0.1, duration:0.6, ease:"power3.out" },"-=0.4");
+menuTl.from(".menu-footer-text",{ opacity:0, y:20, duration:0.4 },"-=0.4");
+
+menuBtn.addEventListener('click', () => {
+    isMenuOpen = !isMenuOpen;
+    if(isMenuOpen){
+        menuBtn.innerText = "CERRAR";
+        menuBtn.classList.add("open");
+        hud.classList.add("menu-open-mode");
+        menuTl.play();
+        if (floatActions) floatActions.classList.add('visible');
+    } else {
+        menuBtn.innerText = "MENÚ";
+        menuBtn.classList.remove("open");
+        hud.classList.remove("menu-open-mode");
+        menuTl.reverse();
+    }
+});
+
+// El botón flotante abre/cierra el mismo menú
+if (menuFloat) menuFloat.addEventListener('click', () => menuBtn.click());
+
+// MENÚ FLOAT + HUD: misma lógica que inicio
+// - Top (<120px): HUD visible, float oculto
+// - Scroll down: HUD oculto, float oculto
+// - Scroll up: HUD oculto, float visible
+if (floatActions && menuFloat && hud) {
+    let lastY = window.scrollY;
+    const showHud = () => { hud.style.opacity = 1; };
+    const hideHud = () => { hud.style.opacity = 0; };
+    const showFloat = () => floatActions.classList.add('visible');
+    const hideFloat = () => floatActions.classList.remove('visible');
+    hideFloat();
+
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const delta = y - lastY;
+
+        if (isMenuOpen) { showFloat(); hideHud(); lastY = y; return; }
+        if (y < 120) { showHud(); hideFloat(); lastY = y; return; }
+        if (delta > 4) { hideHud(); hideFloat(); }
+        if (delta < -4) { hideHud(); showFloat(); }
+
+        lastY = y;
+    }, { passive: true });
+}
+
+// PRELOADER
+gsap.to('#pre-logo',{opacity:1,y:0,duration:.8,delay:.12,ease:'expo.out'});
+gsap.to('#pre-sub',{opacity:1,duration:.6,delay:.35});
+const _s=Date.now(),_d=2000;
+const _tk=setInterval(()=>{
+    const p=Math.min((Date.now()-_s)/_d,1),e=p<.5?2*p*p:(4-2*p)*p-1,pct=Math.floor(e*100);
+    document.getElementById('pre-fill').style.width=pct+'%';
+    document.getElementById('pre-pct').textContent=pct+'%';
+    if(p>=1){clearInterval(_tk);launch();}
+},16);
+
+function launch(){
+    gsap.to('#pre',{clipPath:'polygon(0 0,100% 0,100% 0,0 0)',duration:1.1,ease:'expo.inOut',delay:.1,onComplete:()=>{document.getElementById('pre').style.display='none';}});
+    gsap.to('#hud',{opacity:1,duration:1.2,delay:.55});
+    // Hero — número watermark primero, luego título
+    gsap.from('#hnum',{scale:1.4,opacity:0,duration:2,delay:.4,ease:'power3.out'});
+    gsap.to('#htag',{opacity:1,y:0,duration:.8,delay:.8,ease:'power3.out'});
+    gsap.to(['#hw1','#hw2'],{y:'0%',opacity:1,duration:1.4,stagger:.12,delay:.9,ease:'expo.out'});
+    gsap.to('#hdiv',{width:'40vw',opacity:1,duration:1.2,delay:1.3,ease:'expo.out'});
+    gsap.to('#hsub',{opacity:1,y:0,duration:.8,delay:1.5,ease:'power3.out'});
+    gsap.to(['#hco','#hscr'],{opacity:1,duration:.8,delay:1.7,stagger:.15});
+    gsap.from('#hi',{scale:1.2,duration:3,delay:.3,ease:'power3.out'});
+    gsap.to('#hi',{scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1.5},y:'20%',ease:'none'});
+    gsap.to('#hnum',{scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1},scale:1.6,opacity:0,ease:'none'});
+
+    // Barra de progreso
+    const pb=document.createElement('div');
+    pb.style.cssText='position:fixed;top:0;left:0;height:2px;background:var(--ac);z-index:99999;width:0%;pointer-events:none;';
+    document.body.appendChild(pb);
+    window.addEventListener('scroll',()=>{pb.style.width=((scrollY/(document.body.scrollHeight-innerHeight))*100)+'%';});
+
+    initAnims();
+}
+
+function initAnims(){
+    // Specs
+    ScrollTrigger.create({trigger:'#ss',start:'top 86%',onEnter:()=>{
+        gsap.to('.si2',{opacity:1,y:0,duration:.9,stagger:.08,ease:'power3.out'});
+        document.querySelectorAll('.sn').forEach(el=>{
+            const t=parseInt(el.dataset.t);let o={v:0};
+            gsap.to(o,{v:t,duration:2,ease:'power2.out',delay:.4,onUpdate:()=>{el.textContent=Math.floor(o.v);}});
+        });
+    }});
+    // Imagen descripción — parallax
+    gsap.to('#dimg',{scrollTrigger:{trigger:'.sdesc',start:'top bottom',end:'bottom top',scrub:1.4},scale:1.0,ease:'none'});
+    ScrollTrigger.create({trigger:'.sdesc',start:'top 80%',onEnter:()=>{
+        gsap.to('#de1',{opacity:1,duration:.6});
+        gsap.to(['#dw1','#dw2'],{y:'0%',opacity:1,duration:1.1,stagger:.1,delay:.1,ease:'expo.out'});
+        gsap.to(['#db1','#db2'],{opacity:1,y:0,duration:1,stagger:.15,delay:.3,ease:'power3.out'});
+        gsap.to('#dcta',{opacity:1,duration:.8,delay:.55,ease:'power3.out'});
+    }});
+    // Unidades
+    ScrollTrigger.create({trigger:'#unidades',start:'top 78%',onEnter:()=>{
+        gsap.to('#ue',{opacity:1,duration:.6});
+        gsap.to(['#uw1','#uw2'],{y:'0%',opacity:1,duration:1.1,stagger:.1,delay:.1,ease:'expo.out'});
+        gsap.to('#utabs',{opacity:1,y:0,duration:.9,delay:.4,ease:'power3.out'});
+        gsap.to('.unit-panel.on',{opacity:1,duration:.8,delay:.6,ease:'power3.out'});
+    }});
+    // Galería grid — cada item con clip-path
+    document.querySelectorAll('.gi').forEach((gi,i)=>{
+        ScrollTrigger.create({trigger:gi,start:'top 88%',onEnter:()=>{
+            gsap.from(gi,{clipPath:'inset(100% 0 0 0)',opacity:0,duration:1.2,delay:i*.08,ease:'expo.out'});
+        }});
+        gsap.to(gi.querySelector('.gimg'),{scrollTrigger:{trigger:gi,start:'top bottom',end:'bottom top',scrub:1.2},y:'-8%',ease:'none'});
+    });
+    ScrollTrigger.create({trigger:'.sgal',start:'top 82%',onEnter:()=>{gsap.to('#ge',{opacity:1,duration:.6});}});
+    // Amenities — slide desde izq
+    ScrollTrigger.create({trigger:'.sam',start:'top 78%',onEnter:()=>{
+        gsap.to(['#aw1','#aw2'],{y:'0%',opacity:1,duration:1.1,stagger:.1,ease:'expo.out'});
+    }});
+    document.querySelectorAll('.amc').forEach((c,i)=>{
+        ScrollTrigger.create({trigger:c,start:'top 90%',onEnter:()=>{
+            gsap.to(c,{opacity:1,x:0,duration:.9,delay:(i%2)*.1,ease:'power3.out'});
+        }});
+    });
+    // CTA
+    ScrollTrigger.create({trigger:'#sinv',start:'top 78%',onEnter:()=>{
+        gsap.to('#iet',{opacity:1,duration:.6});
+        gsap.to(['#iw1','#iw2'],{y:'0%',opacity:1,duration:1.1,stagger:.12,delay:.1,ease:'expo.out'});
+        gsap.to('#is1',{opacity:1,y:0,duration:1,delay:.4,ease:'power3.out'});
+        gsap.to('#pb1',{opacity:1,y:0,duration:1,delay:.3,ease:'power3.out'});
+        gsap.fromTo('#mbtn',{opacity:0,y:20},{opacity:1,y:0,duration:.9,delay:.6,ease:'power3.out'});
+    }});
+    window.addEventListener('resize',()=>ScrollTrigger.refresh());
+}
+
+// Tabs de unidades
+document.querySelectorAll('.utab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+        document.querySelectorAll('.utab').forEach(t=>t.classList.remove('on'));
+        document.querySelectorAll('.unit-panel').forEach(p=>{p.classList.remove('on');p.style.display='none';});
+        tab.classList.add('on');
+        const p=document.getElementById('up-'+tab.dataset.unit);
+        p.style.display='grid';p.classList.add('on');
+        gsap.fromTo(p,{opacity:0,y:20},{opacity:1,y:0,duration:.6,ease:'power3.out'});
+    });
+});
+// Init primera panel
+document.getElementById('up-1').style.display='grid';
+
+};
+</script>
+</body>
+</html>
